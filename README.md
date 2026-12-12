@@ -1,18 +1,31 @@
-# EventSetu 🎉
-One platform for all college events.
+# 🎪 CampusMela - Har Event, Ek Jagah
+
+College ka har Utsav, ab ek app me. Events scattered hote hain WhatsApp, posters aur groups me. CampusMela uska solution hai.
 
 ### Problem
-Events are scattered on WhatsApp, posters and groups.
+Events are scattered on WhatsApp, posters and groups. Students miss events.
 
 ### Solution
-EventSetu - Search events, register in 10 seconds, get Ticket ID.
+CampusMela - One platform for all college events. Search karo, Register karo, Ticket pao.
 
 ### Features
-- For Participants: Search events, Register, Get Ticket ID
-- For Organisers: Create events, See live registrations
+- Create New Event with Date, Location, Capacity
+- Search by Title, Location, Description
+- Filter by Category - Hackathon / Workshop / Tech Talk / Cultural
+- Register with Name + Email in Popup Modal
+- Capacity Check - Full hone pe Sold Out / Button Disable
+- Duplicate Email Block - Ek email se 2 baar register nahi
+- Delete Event + Reset Demo Events
+- Data Save in localStorage - Refresh pe bhi gayab nahi hota
 
 ### Tech Stack
-HTML, CSS, JavaScript - Deployed on Vercel
+HTML, CSS, JavaScript
+- localStorage for Data Persistence
+- Array Methods - filter, map, find
+- Dark Theme UI
 
 ### Live Link
 https://eventsetu.vercel.app
+
+### Team
+Shravani Patro
