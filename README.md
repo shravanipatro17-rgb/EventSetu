@@ -22,7 +22,6 @@ CampusMela - One platform for all college events. Search karo, Register karo, Ti
 HTML, CSS, JavaScript
 - localStorage for Data Persistence
 - Array Methods - filter, map, find
-- Dark Theme UI
 
 ### Live Link
 https://eventsetu.vercel.app
