@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventSetu - Full Event Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+<header class="bg-indigo-600 text-white p-4 flex justify-between">
+  <h1 class="font-bold text-xl">🎉 EventSetu</h1>
+  <div>
+    <button onclick="show('user')" class="bg-white text-indigo-600 px-3 py-1 rounded font-bold">Participant</button>
+    <button onclick="show('admin')" class="bg-black px-3 py-1 rounded font-bold ml-2">Organiser</button>
+  </div>
+</header>
+
+<!-- PARTICIPANT -->
+<div id="user" class="p-4 max-w-4xl mx-auto">
+  <input id="search" oninput="render()" placeholder="Search event... Hackathon, Dance..." class="w-full p-3 rounded border mb-4">
+  <div id="events" class="grid md:grid-cols-2 gap-4"></div>
+  <h2 class="font-bold text-lg mt-6">My Registrations ✅</h2>
+  <div id="myRegs" class="mt-2"></div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="p-4 max-w-4xl mx-auto hidden">
+  <h2 class="font-bold text-xl">Create New Event</h2>
+  <input id="t" placeholder="Event Name" class="w-full p-2 border rounded mt-2">
+  <input id="d" placeholder="Date - e.g. 15 Dec, 2026" class="w-full p-2 border rounded mt-2">
+  <input id="c" placeholder="Category - Tech / Cultural / Workshop" class="w-full p-2 border rounded mt-2">
+  <input id="loc" placeholder="Location - e.g. Main Auditorium" class="w-full p-2 border rounded mt-2">
+  <button onclick="addEvent()" class="bg-indigo-600 text-white px-4 py-2 rounded mt-3 w-full">Publish Event +</button>
+  <h2 class="font-bold text-xl mt-6">All Registrations List</h2>
+  <div id="allRegs" class="mt-2 bg-white p-3 rounded"></div>
+</div>
+
+<script>
+let events = JSON.parse(localStorage.getItem('ev')||'null') || [
+ {title:"Build Sprint Hackathon",date:"12 Dec, 2026",cat:"Tech",loc:"Lab 1",desc:"2 ghante me website banao aur jeeto."},
+ {title:"Cultural Fest - Dance Night",date:"18 Dec, 2026",cat:"Cultural",loc:"Main Auditorium",desc:"Dance, Music aur Fashion Show."},
+ {title:"AI Workshop",date:"20 Dec, 2026",cat:"Workshop",loc:"Seminar Hall",desc:"AI se website banana seekho."}
+];
+let regs = JSON.parse(localStorage.getItem('regs')||'[]');
+function save(){localStorage.setItem('ev',JSON.stringify(events));localStorage.setItem('regs',JSON.stringify(regs));}
+function render(){
+ let q=(document.getElementById('search').value||'').toLowerCase();
+ document.getElementById('events').innerHTML = events.filter(e=>(e.title+e.cat).toLowerCase().includes(q)).map((e,i)=>`
+ <div class="bg-white p-4 rounded shadow">
+  <span class="bg-indigo-100 text-indigo-700 px-2 py-1 rounded text-xs">${e.cat}</span>
+  <h3 class="font-bold text-lg mt-2">${e.title}</h3>
+  <p class="text-gray-600 text-sm">${e.date} • ${e.loc}</p>
+  <p class="text-sm mt-1">${e.desc}</p>
+  <button onclick="register(${i})" class="bg-green-600 text-white px-4 py-2 rounded mt-3 w-full">Register Now</button>
+ </div>`).join('');
+ document.getElementById('myRegs').innerHTML = regs.length? regs.map(r=>`<div class="bg-white p-3 rounded mb-2">✅ <b>${r.name}</b> - ${r.event} | Ticket: ${r.ticket}</div>`).join('') : 'Abhi koi registration nahi hai.';
+ document.getElementById('allRegs').innerHTML = regs.length? regs.map(r=>`<div class="border-b py-2">${r.name} (${r.phone}) - <b>${r.event}</b> - ${r.ticket}</div>`).join('') + `<p class="font-bold mt-2">Total: ${regs.length} Participants</p>` : 'Koi registration nahi aayi.';
+}
+function register(i){
+ let name=prompt("Apna Naam likho:"); if(!name) return;
+ let phone=prompt("Phone Number:");
+ let ticket='EV-'+Math.floor(1000+Math.random()*9000);
+ regs.push({name,phone,event:events[i].title,ticket});
+ save(); render(); alert("Ho gaya! Tera Ticket: "+ticket);
+}
+function addEvent(){
+ let title=document.getElementById('t').value, date=document.getElementById('d').value, cat=document.getElementById('c').value, loc=document.getElementById('loc').value;
+ if(!title||!date) return alert("Naam aur Date to daalo");
+ events.unshift({title,date,cat:cat||'General',loc:loc||'College',desc:'Naya event publish ho gaya hai.'});
+ save(); render(); alert("Event Publish Ho Gaya!");
+}
+function show(v){document.getElementById('user').classList.toggle('hidden',v!='user');document.getElementById('admin').classList.toggle('hidden',v!='admin');}
+render();
+</script>
+</body>
+</html>
