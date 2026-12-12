@@ -1,75 +1,572 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EventSetu - Full Event Management</title>
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventSetu — Full Event Management</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    input, select, textarea, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    input, select, textarea {
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 12px;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--surface-2);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    button.danger {
+      background: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .events-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      margin-bottom: 8px;
+    }
+
+    .event-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .event-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .event-desc {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .seats {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    .seats.full {
+      color: var(--danger);
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .attendees {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-2);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .attendees ul {
+      padding-left: 18px;
+      margin-top: 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 32px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
 </head>
-<body class="bg-gray-100">
-<header class="bg-indigo-600 text-white p-4 flex justify-between">
-  <h1 class="font-bold text-xl">🎉 EventSetu</h1>
-  <div>
-    <button onclick="show('user')" class="bg-white text-indigo-600 px-3 py-1 rounded font-bold">Participant</button>
-    <button onclick="show('admin')" class="bg-black px-3 py-1 rounded font-bold ml-2">Organiser</button>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>EventHub</h1>
+        <p>Create events, manage capacity, and register attendees</p>
+      </div>
+      <button class="secondary" id="resetDemoBtn">Reset Sample Events</button>
+    </header>
+
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="Search by title, location, or description..." style="flex: 2; min-width: 220px;" />
+      <select id="categoryFilter" style="flex: 1; min-width: 160px;">
+        <option value="All">All Categories</option>
+        <option value="Workshop">Workshop</option>
+        <option value="Hackathon">Hackathon</option>
+        <option value="Tech Talk">Tech Talk</option>
+        <option value="Cultural">Cultural</option>
+      </select>
+    </div>
+
+    <div class="grid">
+      <!-- Create Event Form -->
+      <section class="card">
+        <h2>Create New Event</h2>
+        <form id="createEventForm">
+          <div class="form-group">
+            <label for="title">Event Title *</label>
+            <input type="text" id="title" required placeholder="e.g., AI & Cloud Sprint" />
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category *</label>
+            <select id="category" required>
+              <option value="Hackathon">Hackathon</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Tech Talk">Tech Talk</option>
+              <option value="Cultural">Cultural</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="date">Date & Time *</label>
+            <input type="datetime-local" id="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="location">Location *</label>
+            <input type="text" id="location" required placeholder="Auditorium / Online" />
+          </div>
+
+          <div class="form-group">
+            <label for="capacity">Max Capacity *</label>
+            <input type="number" id="capacity" min="1" max="5000" value="50" required />
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" rows="3" placeholder="Short details about the event..."></textarea>
+          </div>
+
+          <button type="submit" style="width: 100%;">Publish Event</button>
+        </form>
+      </section>
+
+      <!-- Events List -->
+      <section>
+        <div id="eventsContainer" class="events-list"></div>
+      </section>
+    </div>
   </div>
-</header>
 
-<!-- PARTICIPANT -->
-<div id="user" class="p-4 max-w-4xl mx-auto">
-  <input id="search" oninput="render()" placeholder="Search event... Hackathon, Dance..." class="w-full p-3 rounded border mb-4">
-  <div id="events" class="grid md:grid-cols-2 gap-4"></div>
-  <h2 class="font-bold text-lg mt-6">My Registrations ✅</h2>
-  <div id="myRegs" class="mt-2"></div>
-</div>
+  <!-- Registration Modal -->
+  <div class="modal-backdrop" id="regModal">
+    <div class="modal">
+      <h2 id="modalEventTitle">Register for Event</h2>
+      <form id="registerForm">
+        <input type="hidden" id="regEventId" />
+        <div class="form-group">
+          <label for="attendeeName">Full Name *</label>
+          <input type="text" id="attendeeName" required placeholder="Riya Sharma" />
+        </div>
+        <div class="form-group">
+          <label for="attendeeEmail">Email *</label>
+          <input type="email" id="attendeeEmail" required placeholder="riya@example.com" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="secondary" id="closeModalBtn">Cancel</button>
+          <button type="submit">Confirm Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-<!-- ADMIN -->
-<div id="admin" class="p-4 max-w-4xl mx-auto hidden">
-  <h2 class="font-bold text-xl">Create New Event</h2>
-  <input id="t" placeholder="Event Name" class="w-full p-2 border rounded mt-2">
-  <input id="d" placeholder="Date - e.g. 15 Dec, 2026" class="w-full p-2 border rounded mt-2">
-  <input id="c" placeholder="Category - Tech / Cultural / Workshop" class="w-full p-2 border rounded mt-2">
-  <input id="loc" placeholder="Location - e.g. Main Auditorium" class="w-full p-2 border rounded mt-2">
-  <button onclick="addEvent()" class="bg-indigo-600 text-white px-4 py-2 rounded mt-3 w-full">Publish Event +</button>
-  <h2 class="font-bold text-xl mt-6">All Registrations List</h2>
-  <div id="allRegs" class="mt-2 bg-white p-3 rounded"></div>
-</div>
+  <script>
+    const STORAGE_KEY = "eventhub_events_v1";
 
-<script>
-let events = JSON.parse(localStorage.getItem('ev')||'null') || [
- {title:"Build Sprint Hackathon",date:"12 Dec, 2026",cat:"Tech",loc:"Lab 1",desc:"2 ghante me website banao aur jeeto."},
- {title:"Cultural Fest - Dance Night",date:"18 Dec, 2026",cat:"Cultural",loc:"Main Auditorium",desc:"Dance, Music aur Fashion Show."},
- {title:"AI Workshop",date:"20 Dec, 2026",cat:"Workshop",loc:"Seminar Hall",desc:"AI se website banana seekho."}
-];
-let regs = JSON.parse(localStorage.getItem('regs')||'[]');
-function save(){localStorage.setItem('ev',JSON.stringify(events));localStorage.setItem('regs',JSON.stringify(regs));}
-function render(){
- let q=(document.getElementById('search').value||'').toLowerCase();
- document.getElementById('events').innerHTML = events.filter(e=>(e.title+e.cat).toLowerCase().includes(q)).map((e,i)=>`
- <div class="bg-white p-4 rounded shadow">
-  <span class="bg-indigo-100 text-indigo-700 px-2 py-1 rounded text-xs">${e.cat}</span>
-  <h3 class="font-bold text-lg mt-2">${e.title}</h3>
-  <p class="text-gray-600 text-sm">${e.date} • ${e.loc}</p>
-  <p class="text-sm mt-1">${e.desc}</p>
-  <button onclick="register(${i})" class="bg-green-600 text-white px-4 py-2 rounded mt-3 w-full">Register Now</button>
- </div>`).join('');
- document.getElementById('myRegs').innerHTML = regs.length? regs.map(r=>`<div class="bg-white p-3 rounded mb-2">✅ <b>${r.name}</b> - ${r.event} | Ticket: ${r.ticket}</div>`).join('') : 'Abhi koi registration nahi hai.';
- document.getElementById('allRegs').innerHTML = regs.length? regs.map(r=>`<div class="border-b py-2">${r.name} (${r.phone}) - <b>${r.event}</b> - ${r.ticket}</div>`).join('') + `<p class="font-bold mt-2">Total: ${regs.length} Participants</p>` : 'Koi registration nahi aayi.';
-}
-function register(i){
- let name=prompt("Apna Naam likho:"); if(!name) return;
- let phone=prompt("Phone Number:");
- let ticket='EV-'+Math.floor(1000+Math.random()*9000);
- regs.push({name,phone,event:events[i].title,ticket});
- save(); render(); alert("Ho gaya! Tera Ticket: "+ticket);
-}
-function addEvent(){
- let title=document.getElementById('t').value, date=document.getElementById('d').value, cat=document.getElementById('c').value, loc=document.getElementById('loc').value;
- if(!title||!date) return alert("Naam aur Date to daalo");
- events.unshift({title,date,cat:cat||'General',loc:loc||'College',desc:'Naya event publish ho gaya hai.'});
- save(); render(); alert("Event Publish Ho Gaya!");
-}
-function show(v){document.getElementById('user').classList.toggle('hidden',v!='user');document.getElementById('admin').classList.toggle('hidden',v!='admin');}
-render();
-</script>
+    const sampleEvents = [
+      {
+        id: crypto.randomUUID(),
+        title: "24-Hour Campus Buildathon",
+        category: "Hackathon",
+        date: "2026-12-19T09:00",
+        location: "Main Innovation Lab",
+        capacity: 40,
+        description: "Build working prototypes in teams of up to 4 and pitch to mentors.",
+        attendees: [{ name: "Aarav Patel", email: "aarav@example.com" }]
+      },
+      {
+        id: crypto.randomUUID(),
+        title: "Intro to Docker & CI/CD",
+        category: "Workshop",
+        date: "2026-12-22T14:00",
+        location: "Lab 204",
+        capacity: 2,
+        description: "Hands-on session containerizing web apps and automating deployments.",
+        attendees: [
+          { name: "Neha Verma", email: "neha@example.com" },
+          { name: "Kabir Das", email: "kabir@example.com" }
+        ]
+      }
+    ];
+
+    let events = loadEvents();
+
+    function loadEvents() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleEvents));
+        return structuredClone(sampleEvents);
+      }
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return structuredClone(sampleEvents);
+      }
+    }
+
+    function saveEvents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    }
+
+    function formatDate(isoString) {
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return isoString;
+      return d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function escapeHTML(str = "") {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderEvents() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const category = document.getElementById("categoryFilter").value;
+      const container = document.getElementById("eventsContainer");
+
+      const filtered = events.filter((ev) => {
+        const matchesCategory = category === "All" || ev.category === category;
+        const matchesText =
+          !query ||
+          ev.title.toLowerCase().includes(query) ||
+          ev.location.toLowerCase().includes(query) ||
+          ev.description.toLowerCase().includes(query);
+        return matchesCategory && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty">No matching events found. Create one on the left!</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((ev) => {
+          const spotsLeft = ev.capacity - ev.attendees.length;
+          const isFull = spotsLeft <= 0;
+
+          return `
+            <article class="event-card">
+              <div>
+                <span class="badge">${escapeHTML(ev.category)}</span>
+                <h3 class="event-title">${escapeHTML(ev.title)}</h3>
+                <div class="event-meta">📅 ${escapeHTML(formatDate(ev.date))} · 📍 ${escapeHTML(ev.location)}</div>
+                <p class="event-desc">${escapeHTML(ev.description || "No description provided.")}</p>
+
+                ${
+                  ev.attendees.length > 0
+                    ? `<div class="attendees">
+                        <strong>Registered (${ev.attendees.length}/${ev.capacity}):</strong>
+                        <ul>
+                          ${ev.attendees.map((a) => `<li>${escapeHTML(a.name)} (${escapeHTML(a.email)})</li>`).join("")}
+                        </ul>
+                      </div>`
+                    : ""
+                }
+              </div>
+
+              <div>
+                <div class="seats ${isFull ? "full" : ""}">
+                  ${isFull ? "Sold Out / Full" : `${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} left`}
+                </div>
+                <div class="card-actions">
+                  <button onclick="openRegModal('${ev.id}')" ${isFull ? "disabled" : ""}>
+                    ${isFull ? "Full" : "Register"}
+                  </button>
+                  <button class="danger" onclick="deleteEvent('${ev.id}')">Delete</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("createEventForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newEvent = {
+        id: crypto.randomUUID(),
+        title: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value,
+        date: document.getElementById("date").value,
+        location: document.getElementById("location").value.trim(),
+        capacity: Number(document.getElementById("capacity").value),
+        description: document.getElementById("description").value.trim(),
+        attendees: []
+      };
+
+      events.unshift(newEvent);
+      saveEvents();
+      renderEvents();
+      e.target.reset();
+      document.getElementById("capacity").value = 50;
+    });
+
+    function deleteEvent(id) {
+      events = events.filter((ev) => ev.id !== id);
+      saveEvents();
+      renderEvents();
+    }
+
+    const modal = document.getElementById("regModal");
+    function openRegModal(eventId) {
+      const ev = events.find((item) => item.id === eventId);
+      if (!ev) return;
+      document.getElementById("regEventId").value = ev.id;
+      document.getElementById("modalEventTitle").textContent = `Register: ${ev.title}`;
+      modal.classList.add("open");
+      document.getElementById("attendeeName").focus();
+    }
+
+    function closeRegModal() {
+      modal.classList.remove("open");
+      document.getElementById("registerForm").reset();
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeRegModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeRegModal();
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const eventId = document.getElementById("regEventId").value;
+      const name = document.getElementById("attendeeName").value.trim();
+      const email = document.getElementById("attendeeEmail").value.trim().toLowerCase();
+
+      const ev = events.find((item) => item.id === eventId);
+      if (!ev) return;
+
+      if (ev.attendees.length >= ev.capacity) {
+        alert("This event is already full.");
+        return;
+      }
+
+      if (ev.attendees.some((a) => a.email === email)) {
+        alert("This email is already registered for this event.");
+        return;
+      }
+
+      ev.attendees.push({ name, email });
+      saveEvents();
+      renderEvents();
+      closeRegModal();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderEvents);
+    document.getElementById("categoryFilter").addEventListener("change", renderEvents);
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      events = structuredClone(sampleEvents);
+      saveEvents();
+      renderEvents();
+    });
+
+    renderEvents();
+  </script>
 </body>
 </html>
